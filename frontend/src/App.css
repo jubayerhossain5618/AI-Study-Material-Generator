@@ -3942,10 +3942,10 @@ textarea:focus {
   height: 100%;
   object-fit: contain;
   border-radius: 26px;
-  mix-blend-mode: lighten;
+  mix-blend-mode: screen;
   filter: drop-shadow(0 24px 44px rgba(101, 70, 232, 0.35));
-  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, black 58%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, black 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, black 48%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, black 48%, transparent 96%);
 }
 
 .auth3d-pill-bl {
@@ -4134,13 +4134,13 @@ textarea:focus {
 .auth3d-float-card {
   position: absolute;
   z-index: 8;
-  width: 224px;
-  padding: 12px 13px;
+  width: 248px;
+  padding: 12px 14px;
   border-radius: 16px;
   background: linear-gradient(
     145deg,
-    rgba(23, 36, 66, 0.9) 0%,
-    rgba(13, 21, 42, 0.94) 100%
+    rgba(23, 36, 66, 0.92) 0%,
+    rgba(13, 21, 42, 0.96) 100%
   );
   border: 1px solid rgba(148, 163, 184, 0.24);
   box-shadow:
@@ -4190,8 +4190,8 @@ textarea:focus {
 
 .card3d-pos-bottom {
   bottom: 6px;
-  right: 16px;
-  width: 238px;
+  right: 8px;
+  width: 256px;
   transform: translateZ(85px);
 }
 

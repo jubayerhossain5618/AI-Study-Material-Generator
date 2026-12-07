@@ -44,16 +44,19 @@ app.use(
 // API Routes
 // ======================
 
-// Guard API routes when MongoDB is not connected so frontend can fallback cleanly
-app.use("/api", (req, res, next) => {
+// Ensure MongoDB connection is active before handling API requests
+app.use("/api", async (req, res, next) => {
     if (req.path === "/health") return next();
     const mongoose = require("mongoose");
+    if (mongoose.connection.readyState !== 1) {
+        await connectDB();
+    }
     if (mongoose.connection.readyState !== 1) {
         return res.status(503).json({
             success: false,
             dbDisconnected: true,
             message:
-                "Local MongoDB is not connected. Start MongoDB locally or set MONGO_URI in backend/.env."
+                "Database is waking up or unavailable. Please try again in a few seconds."
         });
     }
     next();
