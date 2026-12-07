@@ -2,50 +2,27 @@ const express = require("express");
 
 const router = express.Router();
 
-const auth =
-    require("../middleware/authMiddleware");
+const auth = require("../middleware/authMiddleware");
 
 const {
+  generateSummary,
+  generateMCQ,
+  generateFlashcards,
+  generateQuiz,
+  getMaterials,
+  deleteMaterial,
+} = require("../controllers/aiController");
 
-    generateSummary,
-    generateMCQ,
-    generateFlashcards,
-    generateQuiz,
-    getMaterials
+router.post("/summary/:id", auth, generateSummary);
 
-} = require(
-    "../controllers/aiController"
-);
+router.post("/mcq/:id", auth, generateMCQ);
 
+router.post("/flashcards/:id", auth, generateFlashcards);
 
-router.post(
-    "/summary/:id",
-    auth,
-    generateSummary
-);
+router.post("/quiz/:id", auth, generateQuiz);
 
-router.post(
-    "/mcq/:id",
-    auth,
-    generateMCQ
-);
+router.get("/materials", auth, getMaterials);
 
-router.post(
-    "/flashcards/:id",
-    auth,
-    generateFlashcards
-);
-
-router.post(
-    "/quiz/:id",
-    auth,
-    generateQuiz
-);
-
-router.get(
-    "/materials",
-    auth,
-    getMaterials
-);
+router.delete("/materials/:id", auth, deleteMaterial);
 
 module.exports = router;

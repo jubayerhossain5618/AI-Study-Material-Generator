@@ -104,39 +104,60 @@ const handleGeminiError = (error) => {
 // Common Gemini Request
 // ================================
 
+const MODEL_CANDIDATES = [
+  process.env.GEMINI_MODEL,
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+  "gemini-3.6-flash",
+].filter(Boolean);
+
 async function requestGemini(contents, systemInstruction) {
-  try {
-    const ai = await getAIClient();
+  let lastError = null;
 
-    const response = await ai.models.generateContent({
-      // Updated model
-      model: "gemini-3.6-flash",
+  for (const modelName of MODEL_CANDIDATES) {
+    try {
+      const ai = await getAIClient();
 
-      contents,
-
-      config: {
-        httpOptions: {
-          timeout: AI_TIMEOUT,
+      const response = await ai.models.generateContent({
+        model: modelName,
+        contents,
+        config: {
+          httpOptions: {
+            timeout: AI_TIMEOUT,
+          },
+          systemInstruction,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          temperature: 0.25,
         },
+      });
 
-        systemInstruction,
+      const text = response.text?.trim();
 
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
+      if (!text) {
+        throw new Error("Empty AI response. Please try again.");
+      }
 
-        temperature: 0.2,
-      },
-    });
+      return text;
+    } catch (error) {
+      lastError = error;
+      const status = Number(
+        error?.status ??
+          error?.code ??
+          error?.response?.status ??
+          error?.error?.code ??
+          0
+      );
+      const msg = String(error?.message || "").toLowerCase();
 
-    const text = response.text?.trim();
-
-    if (!text) {
-      throw new Error("Empty AI response. Please try again.");
+      // If model name is not found (404), try the next candidate model
+      if (status === 404 || msg.includes("not found") || msg.includes("not supported")) {
+        continue;
+      }
+      break;
     }
-
-    return text;
-  } catch (error) {
-    handleGeminiError(error);
   }
+
+  handleGeminiError(lastError);
 }
 
 // ================================

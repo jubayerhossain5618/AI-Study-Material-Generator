@@ -1,4 +1,55 @@
-* {
+:root {
+  /* Core Midnight Navy Palette */
+  --bg-main: #080d1a;
+  --bg-secondary: #0d1426;
+  --bg-sidebar: #0a1020;
+  --bg-card: #111b33;
+  --bg-elevated: #172440;
+
+  /* Accents */
+  --accent-primary: #6546e8;
+  --accent-primary-hover: #765af0;
+  --accent-secondary: #3478f6;
+  --accent-cyan: #35c5e8;
+
+  /* Text Hierarchy */
+  --text-main: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Borders & Surfaces */
+  --border-subtle: #253451;
+  --border-highlight: rgba(101, 70, 232, 0.45);
+
+  /* Semantic Status */
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+
+  /* Gradients */
+  --grad-primary: linear-gradient(135deg, #6546e8 0%, #3478f6 100%);
+  --grad-cyan: linear-gradient(135deg, #3478f6 0%, #35c5e8 100%);
+  --grad-surface: linear-gradient(180deg, rgba(23, 36, 64, 0.55) 0%, rgba(17, 27, 51, 0.9) 100%);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(4, 7, 15, 0.35);
+  --shadow-md: 0 10px 30px -6px rgba(4, 7, 15, 0.55);
+  --shadow-lg: 0 20px 44px -10px rgba(4, 7, 15, 0.72);
+  --shadow-glow: 0 8px 24px -4px rgba(101, 70, 232, 0.35);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -8,9 +59,14 @@ html,
 body {
   width: 100%;
   min-height: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f5f7fb;
-  color: #111827;
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 #root {
@@ -21,4 +77,41 @@ body {
 a {
   text-decoration: none;
   color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #33486e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,4 +1,13 @@
 {
+  "name": "ai-study-material-generator",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "start": "npm --prefix frontend run dev",
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build"
+  },
   "dependencies": {
     "@google/genai": "^2.16.0",
     "axios": "^1.18.1",

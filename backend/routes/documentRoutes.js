@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -12,12 +11,11 @@ const {
   uploadDocument,
   getDocuments,
   getDocumentById,
-  deleteDocument
+  deleteDocument,
 } = require("../controllers/documentController");
 
 // ================= UPLOAD DIRECTORY =================
 
-// Create uploads folder automatically if it does not exist
 const uploadDir = path.join(__dirname, "..", "uploads");
 
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -31,13 +29,16 @@ const storage = multer.diskStorage({
 
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}${ext}`);
-  }
+    const randomSuffix = Math.round(Math.random() * 1e6);
+    cb(null, `${Date.now()}-${randomSuffix}${ext}`);
+  },
 });
 
 const upload = multer({
   storage,
-
+  limits: {
+    fileSize: 15 * 1024 * 1024, // 15 MB max file size
+  },
   fileFilter: (req, file, cb) => {
     const allowed = [".pdf", ".docx", ".txt"];
     const ext = path.extname(file.originalname).toLowerCase();
@@ -45,18 +46,32 @@ const upload = multer({
     if (allowed.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error("Only PDF, DOCX, TXT files are allowed."));
+      cb(new Error("Only PDF, DOCX, and TXT files are allowed."));
     }
-  }
+  },
 });
 
 // ================= ROUTES =================
 
-// Upload document
+// Upload document with clean Multer error handling
 router.post(
   "/upload",
   auth,
-  upload.single("file"),
+  (req, res, next) => {
+    upload.single("file")(req, res, (err) => {
+      if (err) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return res.status(400).json({
+            message: "File size exceeds the 15 MB limit.",
+          });
+        }
+        return res.status(400).json({
+          message: err.message || "Invalid file upload.",
+        });
+      }
+      next();
+    });
+  },
   uploadDocument
 );
 

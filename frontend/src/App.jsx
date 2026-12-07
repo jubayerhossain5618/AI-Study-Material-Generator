@@ -5,6 +5,8 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -18,7 +20,65 @@ import Flashcards from "./pages/Flashcards";
 import Chatbot from "./pages/Chatbot";
 import Quiz from "./pages/Quiz";
 import AdminDashboard from "./pages/AdminDashboard";
+import Loader from "./components/Loader";
 
+import { apiFetch } from "./utils/api";
+import { subscribeToToasts } from "./utils/toast";
+
+function ToastContainer() {
+  const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    return subscribeToToasts((newToast) => {
+      setToasts((prev) => [...prev, newToast]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== newToast.id));
+      }, newToast.duration || 3800);
+    });
+  }, []);
+
+  const dismiss = (id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  return (
+    <div className="toast-stack" aria-live="polite">
+      <AnimatePresence>
+        {toasts.map((t) => (
+          <motion.div
+            key={t.id}
+            initial={{ opacity: 0, x: 32, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 24, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className={`toast-item toast-${t.type}`}
+            onClick={() => dismiss(t.id)}
+          >
+            {t.type === "success" ? (
+              <CheckCircle2 size={18} color="#10b981" />
+            ) : t.type === "error" ? (
+              <AlertCircle size={18} color="#ef4444" />
+            ) : (
+              <Info size={18} color="#35c5e8" />
+            )}
+            <span className="toast-text">{t.message}</span>
+            <button
+              type="button"
+              className="toast-close"
+              aria-label="Dismiss notification"
+              onClick={(e) => {
+                e.stopPropagation();
+                dismiss(t.id);
+              }}
+            >
+              <X size={15} />
+            </button>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -29,7 +89,6 @@ function ProtectedRoute({ children }) {
 
   return children;
 }
-
 
 function AdminRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -45,15 +104,7 @@ function AdminRoute({ children }) {
       }
 
       try {
-        const response = await fetch(
-          "https://ai-study-material-generator-xwx7.onrender.com/api/auth/profile",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+        const response = await apiFetch("/api/auth/profile");
         const data = await response.json();
 
         if (response.ok && data.role === "admin") {
@@ -77,7 +128,22 @@ function AdminRoute({ children }) {
   }
 
   if (checking) {
-    return <p>Checking admin access...</p>;
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "var(--bg-main)",
+        }}
+      >
+        <Loader
+          text="Verifying administrator access..."
+          subtext="Checking role permissions"
+        />
+      </div>
+    );
   }
 
   if (!isAdmin) {
@@ -87,27 +153,14 @@ function AdminRoute({ children }) {
   return children;
 }
 
-
 function App() {
   return (
     <BrowserRouter>
+      <ToastContainer />
       <Routes>
-
-        <Route
-          path="/"
-          element={<Home />}
-        />
-
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route
           path="/dashboard"
@@ -118,7 +171,6 @@ function App() {
           }
         />
 
-
         <Route
           path="/upload"
           element={
@@ -127,7 +179,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
 
         <Route
           path="/profile"
@@ -138,7 +189,6 @@ function App() {
           }
         />
 
-
         <Route
           path="/summary"
           element={
@@ -147,7 +197,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
 
         <Route
           path="/mcq"
@@ -158,7 +207,6 @@ function App() {
           }
         />
 
-
         <Route
           path="/flashcards"
           element={
@@ -167,7 +215,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
 
         <Route
           path="/quiz"
@@ -178,7 +225,6 @@ function App() {
           }
         />
 
-
         <Route
           path="/chatbot"
           element={
@@ -188,7 +234,6 @@ function App() {
           }
         />
 
-
         <Route
           path="/admin"
           element={
@@ -197,7 +242,6 @@ function App() {
             </AdminRoute>
           }
         />
-
       </Routes>
     </BrowserRouter>
   );

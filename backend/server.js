@@ -44,6 +44,21 @@ app.use(
 // API Routes
 // ======================
 
+// Guard API routes when MongoDB is not connected so frontend can fallback cleanly
+app.use("/api", (req, res, next) => {
+    if (req.path === "/health") return next();
+    const mongoose = require("mongoose");
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({
+            success: false,
+            dbDisconnected: true,
+            message:
+                "Local MongoDB is not connected. Start MongoDB locally or set MONGO_URI in backend/.env."
+        });
+    }
+    next();
+});
+
 // Authentication Routes
 app.use(
     "/api/auth",
@@ -76,17 +91,29 @@ app.use(
 
 
 // ======================
-// Default Route
+// Default & Health Routes
 // ======================
 
 app.get("/", (req, res) => {
-
     res.status(200).json({
         success: true,
         message:
             "AI Study Material Generator API is running successfully"
     });
+});
 
+app.get("/api/health", (req, res) => {
+    const mongoose = require("mongoose");
+    res.status(200).json({
+        success: true,
+        status: "ok",
+        uptime: Math.floor(process.uptime()),
+        database:
+            mongoose.connection.readyState === 1
+                ? "connected"
+                : "disconnected",
+        timestamp: new Date().toISOString()
+    });
 });
 
 

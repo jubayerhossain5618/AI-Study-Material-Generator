@@ -1,8 +1,7 @@
+const mongoose = require("mongoose");
 const Document = require("../models/Document");
 const ChatHistory = require("../models/ChatHistory");
-const {
-  askQuestion
-} = require("../services/aiServices");
+const { askQuestion } = require("../services/aiServices");
 
 
 // ==============================
@@ -10,36 +9,37 @@ const {
 // ==============================
 
 exports.askAI = async (req, res) => {
-
   try {
-
     const { question } = req.body;
 
     if (!question || !question.trim()) {
       return res.status(400).json({
-        message: "Question is required."
+        message: "Question is required.",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.documentId)) {
+      return res.status(404).json({
+        message: "Document not found.",
       });
     }
 
     // Only allow logged-in user's own document
     const document = await Document.findOne({
       _id: req.params.documentId,
-      userId: req.user.id
+      userId: req.user.id,
     });
 
     if (!document) {
       return res.status(404).json({
-        message: "Document not found."
+        message: "Document not found.",
       });
     }
 
-    if (
-      !document.extractedText ||
-      !document.extractedText.trim()
-    ) {
+    if (!document.extractedText || !document.extractedText.trim()) {
       return res.status(400).json({
         message:
-          "No readable text found in this document. Please upload a text-based PDF, DOCX or TXT file."
+          "No readable text found in this document. Please upload a text-based PDF, DOCX or TXT file.",
       });
     }
 
@@ -50,7 +50,7 @@ exports.askAI = async (req, res) => {
 
     if (!answer || !answer.trim()) {
       return res.status(502).json({
-        message: "AI returned an empty answer."
+        message: "AI returned an empty answer.",
       });
     }
 
@@ -58,21 +58,17 @@ exports.askAI = async (req, res) => {
       userId: req.user.id,
       documentId: document._id,
       question: question.trim(),
-      answer
+      answer,
     });
 
     res.json(chat);
-
   } catch (error) {
-
     console.error("AI Tutor Error:", error);
 
     res.status(500).json({
       message:
-        error.message ||
-        "AI Tutor is temporarily unavailable."
+        error.message || "AI Tutor is temporarily unavailable.",
     });
-
   }
 };
 
@@ -82,62 +78,92 @@ exports.askAI = async (req, res) => {
 // ==============================
 
 exports.getChatHistory = async (req, res) => {
-
   try {
+    const filter = {
+      userId: req.user.id,
+    };
 
-    const history = await ChatHistory.find({
-      userId: req.user.id
-    })
-    .sort({
-      createdAt: -1
-    });
+    if (
+      req.query.documentId &&
+      mongoose.Types.ObjectId.isValid(req.query.documentId)
+    ) {
+      filter.documentId = req.query.documentId;
+    }
+
+    const history = await ChatHistory.find(filter)
+      .populate("documentId", "fileName")
+      .sort({
+        createdAt: 1,
+      });
 
     res.json(history);
-
   } catch (error) {
-
     res.status(500).json({
-      message:
-        error.message ||
-        "Unable to load chat history."
+      message: error.message || "Unable to load chat history.",
     });
-
   }
 };
 
 
 // ==============================
-// Delete Chat
+// Delete Single Chat
 // ==============================
 
 exports.deleteChat = async (req, res) => {
-
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        message: "Chat not found.",
+      });
+    }
 
     const chat = await ChatHistory.findOne({
       _id: req.params.id,
-      userId: req.user.id
+      userId: req.user.id,
     });
 
     if (!chat) {
       return res.status(404).json({
-        message: "Chat not found."
+        message: "Chat not found.",
       });
     }
 
     await chat.deleteOne();
 
     res.json({
-      message: "Chat deleted successfully."
+      message: "Chat deleted successfully.",
     });
-
   } catch (error) {
-
     res.status(500).json({
-      message:
-        error.message ||
-        "Unable to delete chat."
+      message: error.message || "Unable to delete chat.",
+    });
+  }
+};
+
+
+// ==============================
+// Clear Chat History for Document
+// ==============================
+
+exports.clearDocumentChat = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.documentId)) {
+      return res.status(400).json({
+        message: "Invalid document ID.",
+      });
+    }
+
+    await ChatHistory.deleteMany({
+      userId: req.user.id,
+      documentId: req.params.documentId,
     });
 
+    res.json({
+      message: "Chat history cleared for this document.",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message || "Unable to clear chat history.",
+    });
   }
 };
